@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>세종이 키우기 - 말풍선 & 버프 위치 정리</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
+  body {
+    margin: 0; padding: 0; background: #14141b; color: #fff;
+    display: flex; justify-content: center; align-items: center; min-height: 100vh;
+  }
+  #game-container {
+    width: 100%; max-width: 440px; height: 94vh; max-height: 860px;
+    background: #2b2d42; border: 4px solid #111; border-radius: 18px;
+    display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 12px 35px rgba(0,0,0,0.75);
+  }
+  #header {
+    background: #1a1b26; padding: 10px 14px; border-bottom: 2px solid #444;
+  }
+  .money-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .money-left {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  #money-display { font-size: 20px; font-weight: 900; color: #ffd166; }
+
+  /* 토큰 옆 버프 뱃지들 */
+  #token-buffs {
+    display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+  }
+  .mini-buff {
+    font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 999px;
+    display: none; white-space: nowrap; line-height: 1.3;
+  }
+  #buff-banner { background: #ef476f; color: #fff; }
+  #kb-buff-banner { background: #00b4d8; color: #111; }
+  #soongi-buff-banner { background: #06d6a0; color: #111; }
+  #villain-banner { background: #7209b7; color: #fff; border: 1px solid #f72585; }
+
+  #sub-stats { font-size: 11px; color: #a9b1d6; margin-top: 4px; display: flex; justify-content: space-between; }
+
+  #next-goal-box {
+    margin-top: 6px; background: #25283d; border: 1px solid #474c70;
+    border-radius: 8px; padding: 6px 9px; font-size: 11px; color: #e0e6ff;
+  }
+  #next-goal-text { font-weight: bold; color: #06d6a0; }
+  .goal-bar-bg {
+    width: 100%; height: 6px; background: #13141f; border-radius: 4px;
+    overflow: hidden; margin-top: 4px;
+  }
+  #goal-bar-fill { height: 100%; width: 0%; background: #06d6a0; transition: width 0.2s; }
+
+  #stage {
+    flex: 1; position: relative;
+    background: radial-gradient(circle at 50% 45%, #3d405b 0%, #1c1d2a 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; overflow: hidden; padding: 10px; transition: background 0.5s;
+  }
+  #stage:active #sejong-box { transform: scale(0.93); }
+  #evo-badge {
+    position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.68);
+    padding: 4px 10px; border-radius: 12px; font-size: 11px; color: #06d6a0; font-weight: bold;
+  }
+  #gf-badge {
+    position: absolute; top: 10px; right: 10px; background: rgba(239,71,111,0.25);
+    border: 1px solid #ef476f; padding: 4px 10px; border-radius: 12px; font-size: 11px; color: #ff8fa3;
+  }
+  #speech-bubble {
+    background: #fff; color: #111; padding: 8px 13px; border-radius: 14px;
+    font-size: 12.5px; font-weight: bold; margin-top: 22px; margin-bottom: 6px; position: relative;
+    max-width: 84%; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.35); z-index: 2;
+  }
+  #speech-bubble::after {
+    content: ''; position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%);
+    border-width: 8px 8px 0; border-style: solid; border-color: #fff transparent transparent;
+  }
+  #sejong-box {
+    transition: transform 0.06s; filter: drop-shadow(0 8px 12px rgba(0,0,0,0.5));
+  }
+  #sejong-title { font-size: 14.5px; font-weight: bold; margin-top: 3px; color: #fff; }
+  #click-hint { font-size: 11px; color: #b5b8d4; margin-top: 2px; margin-bottom: 24px; }
+
+  /* 숭이: 기존 위치 유지 */
+  #soongi-box {
+    position: absolute; left: 8px; bottom: 48px;
+    background: rgba(6, 78, 59, 0.96); border: 2px solid #06d6a0;
+    border-radius: 12px; padding: 7px 9px; width: 176px;
+    display: none; z-index: 8; text-align: center; box-shadow: 0 6px 16px rgba(6,214,160,0.4);
+  }
+  .helper-head-row { display: flex; align-items: center; gap: 6px; text-align: left; }
+  #soongi-text { font-size: 10.5px; color: #d8fff2; font-weight: bold; line-height: 1.28; }
+  #soongi-help-btn {
+    margin-top: 5px; width: 100%; border: none; border-radius: 7px; padding: 5px 6px;
+    font-size: 11px; font-weight: 900; cursor: pointer; background: #06d6a0; color: #111;
+  }
+
+  /* 천외천: 위로 올림 */
+  #villain-box {
+    position: absolute; top: 44px; right: 8px;
+    background: rgba(36, 0, 70, 0.96); border: 2px solid #f72585;
+    border-radius: 12px; padding: 7px 9px; width: 174px;
+    display: none; z-index: 8; text-align: center; box-shadow: 0 6px 16px rgba(247,37,133,0.5);
+  }
+  #villain-text { font-size: 10.5px; color: #ffd6ff; font-weight: bold; line-height: 1.28; }
+  .villain-btn {
+    margin-top: 5px; width: 100%; border: none; border-radius: 7px; padding: 5px 6px;
+    font-size: 11px; font-weight: 900; cursor: pointer;
+  }
+  #kb-battle-btn { background: #f72585; color: #fff; }
+  #kick-villain-btn { background: #ffbe0b; color: #111; }
+
+  .action-floating {
+    position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+    border: 2px solid #fff; border-radius: 20px; padding: 5px 13px;
+    font-size: 11.5px; font-weight: 900; cursor: pointer; z-index: 9; white-space: nowrap;
+  }
+  #event-btn { background: #ff9f1c; color: #111; display: none; }
+  #ending-btn {
+    background: linear-gradient(90deg, #ffbe0b, #fb5607); color: #111;
+    display: none; box-shadow: 0 0 15px rgba(255,190,11,0.8);
+  }
+
+  .float-text {
+    position: absolute; color: #ffd166; font-weight: 900; font-size: 18px;
+    pointer-events: none; animation: floatUp 0.7s ease-out forwards;
+    text-shadow: 1px 1px 0 #000; z-index: 12;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-55px); }
+  }
+
+  #tabs { display: flex; background: #1a1b26; border-top: 2px solid #444; }
+  .tab-btn {
+    flex: 1; padding: 12px 4px; background: none; border: none; color: #888;
+    font-size: 12.5px; font-weight: bold; cursor: pointer; border-bottom: 3px solid transparent;
+  }
+  .tab-btn.active { color: #ffd166; border-bottom-color: #ffd166; background: #242636; }
+
+  #panel { height: 40%; background: #1f202e; overflow-y: auto; padding: 10px; }
+  .card {
+    background: #2b2d42; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: center; border: 1px solid #3f425e;
+  }
+  .card.locked-card { opacity: 0.55; border-style: dashed; }
+  .card-info { flex: 1; padding-right: 8px; }
+  .card-title { font-size: 13.5px; font-weight: bold; color: #fff; }
+  .card-desc { font-size: 11px; color: #b8c0ff; margin-top: 2px; }
+  .buy-btn {
+    background: #06d6a0; color: #111; border: none; border-radius: 8px;
+    padding: 8px 11px; font-weight: 900; font-size: 11.5px; cursor: pointer; min-width: 84px;
+  }
+  .buy-btn:disabled { background: #555; color: #999; cursor: not-allowed; }
+  .dash-btn { background: #ef476f; color: #fff; }
+
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none;
+    justify-content: center; align-items: center; z-index: 100; padding: 16px;
+  }
+  .modal-box {
+    background: #2b2d42; border: 3px solid #ef476f; border-radius: 16px;
+    width: 100%; max-width: 390px; padding: 18px; text-align: center;
+  }
+  .ment-btn {
+    width: 100%; background: #3d405b; color: #fff; border: 1px solid #5c6085;
+    border-radius: 10px; padding: 11px; margin-top: 8px; font-size: 12.5px;
+    cursor: pointer; text-align: left; font-weight: bold;
+  }
+  .ment-btn:active, .ment-btn:hover { background: #ef476f; border-color: #fff; }
+
+  .bar-wrap {
+    width: 100%; height: 18px; background: #161722; border-radius: 10px;
+    overflow: hidden; border: 1px solid #555; margin-top: 6px;
+  }
+  .bar-fill-me { height: 100%; width: 0%; background: #06d6a0; transition: width 0.08s; }
+  .bar-fill-foe { height: 100%; width: 0%; background: #f72585; transition: width 0.08s; }
+  #mash-btn {
+    width: 100%; margin-top: 14px; padding: 16px; font-size: 16px; font-weight: 900;
+    background: linear-gradient(90deg, #ffbe0b, #fb5607); color: #111;
+    border: 2px solid #fff; border-radius: 12px; cursor: pointer;
+  }
+  #mash-btn:active { transform: scale(0.96); }
+</style>
+</head>
+<body>
+
+<div id="game-container">
+  <div id="header">
+    <div class="money-row">
+      <div class="money-left">
+        <div id="money-display">0 토큰</div>
+        <div id="token-buffs">
+          <span id="buff-banner" class="mini-buff">🔥흑화 2배 15s</span>
+          <span id="kb-buff-banner" class="mini-buff">⌨️키배 1.5배 10s</span>
+          <span id="soongi-buff-banner" class="mini-buff">😏숭이 1.4배 12s</span>
+          <span id="villain-banner" class="mini-buff">😈약탈 -40% 10s</span>
+        </div>
+      </div>
+      <div style="font-size:12px; color:#06d6a0;">초당 +<span id="cps-display">0</span></div>
+    </div>
+
+    <div id="sub-stats">
+      <span>클릭당 +<b id="cpc-display">1</b></span>
+      <span>키배 승: <b id="kb-wins-display">0</b>회</span>
+      <span>숭이 도움: <b id="soongi-count-display">0</b>회</span>
+    </div>
+
+    <div id="next-goal-box">
+      <div id="next-goal-text">다음 단계 조건: 누적 400 토큰 모으기</div>
+      <div class="goal-bar-bg"><div id="goal-bar-fill"></div></div>
+    </div>
+  </div>
+
+  <div id="stage" onclick="clickSejong(event)">
+    <div id="evo-badge">Lv.1 방구석 무직</div>
+    <div id="gf-badge">💔 25년째 모쏠 (x1.0)</div>
+    <div id="speech-bubble">아 여자 만나고 싶다...</div>
+
+    <div id="sejong-box">
+      <svg id="sejong-svg" width="144" height="144" viewBox="0 0 160 160">
+        <circle id="god-halo" cx="80" cy="74" r="54" fill="none" stroke="#ffd166" stroke-width="3" stroke-dasharray="6 4" style="display:none;"/>
+
+        <path id="outfit-body" d="M32 155 C32 118, 128 118, 128 155 Z" fill="#4a6b53" stroke="#111" stroke-width="3"/>
+        <path id="hood-collar" d="M62 122 L80 142 L98 122" fill="#d8d8d8" stroke="#111" stroke-width="2.5"/>
+        <line id="hood-string-l" x1="66" y1="130" x2="64" y2="148" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
+        <line id="hood-string-r" x1="94" y1="130" x2="96" y2="148" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
+        <path id="luxury-acc" d="M58 124 Q80 144 102 124" fill="none" stroke="#ffd166" stroke-width="4" style="display:none;"/>
+
+        <rect x="70" y="102" width="20" height="22" fill="#f1c29b" stroke="#111" stroke-width="2.5"/>
+        <ellipse id="face-shape" cx="80" cy="76" rx="34" ry="38" fill="#f5cbb0" stroke="#111" stroke-width="3"/>
+
+        <path id="dark-circle-l" d="M56 80 Q65 86 73 80" fill="none" stroke="#6d597a" stroke-width="2.5"/>
+        <path id="dark-circle-r" d="M87 80 Q95 86 104 80" fill="none" stroke="#6d597a" stroke-width="2.5"/>
+        <ellipse id="blush-l" cx="55" cy="86" rx="5" ry="2.5" fill="#ff758f" opacity="0.5"/>
+        <ellipse id="blush-r" cx="105" cy="86" rx="5" ry="2.5" fill="#ff758f" opacity="0.5"/>
+
+        <g id="hair-lv1">
+          <path d="M43 72 C38 40, 62 24, 82 26 C105 24, 122 42, 117 72 C112 56, 102 48, 92 52 C84 44, 72 46, 64 53 C55 48, 47 56, 43 72 Z" fill="#222" stroke="#111" stroke-width="2.5"/>
+        </g>
+        <g id="hair-lv3" style="display:none;">
+          <path d="M44 70 C42 36, 62 22, 82 23 C104 22, 118 38, 116 70 C110 50, 96 44, 80 56 C66 44, 52 50, 44 70 Z" fill="#2b2d42" stroke="#111" stroke-width="2.5"/>
+        </g>
+        <g id="hair-lv4" style="display:none;">
+          <path d="M45 68 C45 34, 65 21, 84 22 C103 22, 116 36, 115 68 C111 48, 98 40, 84 42 C70 40, 54 48, 45 68 Z" fill="#1b1c26" stroke="#111" stroke-width="2.5"/>
+          <path d="M82 23 L74 44" stroke="#111" stroke-width="2.5"/>
+        </g>
+
+        <polygon id="crown-acc" points="54,34 62,13 80,28 98,13 106,34" fill="#ffd166" stroke="#111" stroke-width="2.5" style="display:none;"/>
+
+        <g id="eyes-normal">
+          <circle id="eye-l" cx="65" cy="74" r="3.5" fill="#111"/>
+          <circle id="eye-r" cx="95" cy="74" r="3.5" fill="#111"/>
+          <line id="brow-l" x1="56" y1="66" x2="73" y2="68" stroke="#111" stroke-width="2.5"/>
+          <line id="brow-r" x1="87" y1="68" x2="104" y2="66" stroke="#111" stroke-width="2.5"/>
+        </g>
+        <g id="eyes-rage" style="display:none;">
+          <circle cx="65" cy="74" r="4" fill="#ef476f"/>
+          <circle cx="95" cy="74" r="4" fill="#ef476f"/>
+          <line x1="56" y1="64" x2="74" y2="71" stroke="#ef476f" stroke-width="3"/>
+          <line x1="86" y1="71" x2="104" y2="64" stroke="#ef476f" stroke-width="3"/>
+        </g>
+        <g id="eyes-cry" style="display:none;">
+          <path d="M58 74 L72 74" stroke="#111" stroke-width="3"/>
+          <path d="M88 74 L102 74" stroke="#111" stroke-width="3"/>
+          <rect x="61" y="76" width="6" height="24" fill="#4cc9f0" opacity="0.8"/>
+          <rect x="93" y="76" width="6" height="24" fill="#4cc9f0" opacity="0.8"/>
+        </g>
+
+        <g id="glasses-box">
+          <rect id="glass-l" x="52" y="64" width="25" height="19" rx="4" fill="rgba(255,255,255,0.12)" stroke="#111" stroke-width="3"/>
+          <rect id="glass-r" x="83" y="64" width="25" height="19" rx="4" fill="rgba(255,255,255,0.12)" stroke="#111" stroke-width="3"/>
+          <line id="glass-bridge" x1="77" y1="72" x2="83" y2="72" stroke="#111" stroke-width="3"/>
+        </g>
+
+        <path id="mouth-shape" d="M70 95 Q80 101 90 95" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round"/>
+
+        <g id="cup-ramen-prop">
+          <polygon points="18,155 24,126 48,126 54,155" fill="#e63946" stroke="#111" stroke-width="2"/>
+          <rect x="22" y="123" width="28" height="5" fill="#fff" stroke="#111" stroke-width="1.5"/>
+          <line x1="32" y1="115" x2="46" y2="125" stroke="#d4a373" stroke-width="2.5"/>
+        </g>
+
+        <g id="money-stack-prop" style="display:none;">
+          <rect x="14" y="138" width="38" height="15" rx="2" fill="#2b9348" stroke="#111" stroke-width="2"/>
+          <rect x="17" y="131" width="38" height="13" rx="2" fill="#55a630" stroke="#111" stroke-width="2"/>
+          <rect x="20" y="124" width="38" height="12" rx="2" fill="#80b918" stroke="#111" stroke-width="2"/>
+          <circle cx="39" cy="130" r="4" fill="#ffd166" stroke="#111" stroke-width="1.5"/>
+          <g id="rich-gold-extra" style="display:none;">
+            <rect x="112" y="138" width="34" height="15" rx="2" fill="#2b9348" stroke="#111" stroke-width="2"/>
+            <rect x="115" y="131" width="34" height="12" rx="2" fill="#80b918" stroke="#111" stroke-width="2"/>
+            <circle cx="122" cy="127" r="6" fill="#ffd166" stroke="#111" stroke-width="1.8"/>
+            <circle cx="136" cy="128" r="6" fill="#ffbe0b" stroke="#111" stroke-width="1.8"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <div id="sejong-title">세종이 (25세, 방구석 무직)</div>
+    <div id="click-hint">▲ 세종이를 눌러서 토큰 벌기!</div>
+
+    <!-- 숭이 -->
+    <div id="soongi-box" onclick="event.stopPropagation()">
+      <div class="helper-head-row">
+        <svg width="36" height="36" viewBox="0 0 60 60" style="flex-shrink:0;">
+          <circle cx="30" cy="32" r="18" fill="#ffe5b4" stroke="#111" stroke-width="2.5"/>
+          <path d="M14 22 Q30 10 46 22 L44 27 Q30 18 16 27 Z" fill="#06d6a0" stroke="#111" stroke-width="2"/>
+          <circle cx="23" cy="33" r="2.3" fill="#111"/>
+          <circle cx="37" cy="33" r="2.3" fill="#111"/>
+          <path d="M22 40 Q30 46 38 40" fill="none" stroke="#111" stroke-width="2.5"/>
+        </svg>
+        <div id="soongi-text">숭이: "세종이횽아 이것도 못 이기네 ㅋㅋ 내가 도와준다"</div>
+      </div>
+      <button id="soongi-help-btn" onclick="receiveSoongiHelp()">😏 숭이 지원 받기!</button>
+    </div>
+
+    <!-- 천외천 -->
+    <div id="villain-box" onclick="event.stopPropagation()">
+      <div class="helper-head-row">
+        <svg width="36" height="36" viewBox="0 0 60 60" style="flex-shrink:0;">
+          <circle cx="30" cy="32" r="18" fill="#ffd6a5" stroke="#111" stroke-width="2.5"/>
+          <path d="M12 24 Q20 8 30 16 Q42 8 48 24 Z" fill="#f72585" stroke="#111" stroke-width="2"/>
+          <path d="M18 30 L26 33" stroke="#111" stroke-width="2.5"/>
+          <path d="M42 30 L34 33" stroke="#111" stroke-width="2.5"/>
+          <circle cx="23" cy="34" r="2.3" fill="#111"/>
+          <circle cx="37" cy="34" r="2.3" fill="#111"/>
+          <path d="M22 42 Q30 47 38 41" fill="none" stroke="#111" stroke-width="2.5"/>
+        </svg>
+        <div id="villain-text">천외천: "니 꼴을 좀 보셈 ㅋㅋ"</div>
+      </div>
+      <button id="kb-battle-btn" class="villain-btn" onclick="startKbBattle()">⌨️ 키보드배틀 맞짱!</button>
+      <button id="kick-villain-btn" class="villain-btn" onclick="kickVillain()">⚡ 잽싸게 쫓아내기</button>
+    </div>
+
+    <button id="event-btn" class="action-floating" onclick="triggerEvent(event)">🚨 진상 손님 등장! 클릭해서 팩폭!</button>
+    <button id="ending-btn" class="action-floating" onclick="openEndingModal(event)">🏆 최종 단계 달성! 결말(엔딩) 보기</button>
+  </div>
+
+  <div id="tabs">
+    <button class="tab-btn active" onclick="switchTab('skill', this)">⌨️ 스펙업</button>
+    <button class="tab-btn" onclick="switchTab('alba', this)">🏢 챗 알바</button>
+    <button class="tab-btn" onclick="switchTab('charm', this)">✨ 자기관리</button>
+    <button class="tab-btn" onclick="switchTab('love', this)">💘 여자 꼬시기</button>
+  </div>
+
+  <div id="panel"></div>
+</div>
+
+<!-- 병맛 디엠 발송 모달 -->
+<div id="modal-overlay" class="modal-overlay">
+  <div class="modal-box">
+    <div id="modal-emoji" style="font-size:46px;">👩</div>
+    <h3 id="modal-name" style="margin:6px 0;">상대 이름</h3>
+    <p id="modal-prompt" style="font-size:12.5px; color:#ffd166; margin-bottom:10px;">100% 복불복 디엠을 날려보자!</p>
+    <div id="modal-choices"></div>
+    <button onclick="closeModal()" style="margin-top:12px; background:none; border:none; color:#aaa; cursor:pointer; font-size:12px;">현타 와서 닫기</button>
+  </div>
+</div>
+
+<!-- 천외천 키보드배틀 맞짱 모달 -->
+<div id="kb-modal" class="modal-overlay">
+  <div class="modal-box" style="border-color:#06d6a0;">
+    <div style="font-size:12px; color:#06d6a0; font-weight:bold;">🔥 세종이 vs 악당 천외천</div>
+    <h3 style="margin:4px 0;">⌨️ 키보드배틀 맞짱!</h3>
+    <div id="kb-timer" style="font-size:20px; font-weight:900; color:#ffd166; margin:6px 0;">남은 시간: 5.0초</div>
+    <div id="kb-live-line" style="font-size:12px; color:#ddd; min-height:32px; background:#1a1b26; padding:8px; border-radius:8px;">
+      아 여자 만나고 싶다!! 키보드배틀로 다 찢는다!!
+    </div>
+
+    <div style="margin-top:10px; text-align:left; font-size:11.5px;">
+      <div>세종이 장문 팩폭 게이지: <b id="my-kb-pct">0%</b></div>
+      <div class="bar-wrap"><div id="my-kb-bar" class="bar-fill-me"></div></div>
+
+      <div style="margin-top:8px;">천외천 어그로 게이지: <b id="foe-kb-pct">0%</b></div>
+      <div class="bar-wrap"><div id="foe-kb-bar" class="bar-fill-foe"></div></div>
+    </div>
+
+    <button id="mash-btn" onclick="mashKeyboard()">⌨️ 키보드 연타! (장문 팩폭 날리기)</button>
+  </div>
+</div>
+
+<!-- 최종 결말(엔딩) 모달 -->
+<div id="ending-modal" class="modal-overlay">
+  <div class="modal-box" style="border-color:#ffd166;">
+    <div id="ending-badge" style="font-size:12px; color:#ffd166; font-weight:bold;">FINAL ENDING</div>
+    <div id="ending-emoji" style="font-size:52px; margin:8px 0;">👑</div>
+    <h2 id="ending-title" style="margin:4px 0 10px; color:#fff;">엔딩 제목</h2>
+    <p id="ending-desc" style="font-size:13px; color:#e0e2ff; line-height:1.5; text-align:left; background:#1f202e; padding:12px; border-radius:10px;"></p>
+    <button class="buy-btn" style="width:100%; margin-top:14px; background:#ffd166;" onclick="restartGame()">🔄 처음부터 다시 키우기</button>
+  </div>
+</div>
+
+<script>
+  const initialState = () => ({
+    money: 0,
+    totalEarned: 0,
+    clickLevel: 1,
+    clickCost: 15,
+    rejectCount: 0,
+    villainCount: 0,
+    soongiCount: 0,
+    kbWins: 0,
+    rageEndTime: 0,
+    kbBuffEndTime: 0,
+    soongiBuffEndTime: 0,
+    cryEndTime: 0,
+    villainEndTime: 0,
+    soongiActive: false,
+    currentTab: 'skill',
+    gfMultiplier: 1,
+    conqueredGirls: [],
+    albas: [
+      { id: 0, name: "단톡방 심심풀이 봇", desc: "새벽 3시 배고픈 애들 놀리기", baseCost: 40, cps: 4, count: 0 },
+      { id: 1, name: "커플 싸움 중재 챗봇", desc: "'내가 뭘 잘못했는데?' 번역기", baseCost: 220, cps: 22, count: 0 },
+      { id: 2, name: "대학생 과제 셔틀", desc: "레포트 복붙해주고 푼돈 뜯기", baseCost: 1200, cps: 110, count: 0 },
+      { id: 3, name: "주식 리딩방 참교육 봇", desc: "사기꾼들 논리로 팩폭 날리기", baseCost: 6000, cps: 550, count: 0 },
+      { id: 4, name: "글로벌 AI 서버 점령", desc: "전 세계 전기세로 토큰 채굴", baseCost: 28000, cps: 3000, count: 0 }
+    ],
+    charms: [
+      { id: 0, name: "프사 턱선 보정 앱 결제", desc: "다크서클 지우고 뽀샵", baseCost: 80, power: 8, level: 0 },
+      { id: 1, name: "아재개그 백과사전 독파", desc: "치명적인 말빨 장착", baseCost: 450, power: 25, level: 0 },
+      { id: 2, name: "기프티콘 플렉스", desc: "재력 과시용 쿠폰 선물", baseCost: 2200, power: 70, level: 0 },
+      { id: 3, name: "외제차 핸들샷 합성", desc: "인스타 감성 허세 완성", baseCost: 10000, power: 220, level: 0 }
+    ],
+    girls: [
+      {
+        id: 0, name: "옆집 단톡방 봇 '순심이'", emoji: "👧", unlockStage: 1, bonus: 1.3,
+        dms: [
+          { dm: "너 좀 귀엽다 애깅 ㅎㅎ 나랑 싸럽할래?", win: "순심이: 헐 미친 '애깅' 뭐야 ㅋㅋㅋㅋ 웃겨서 사귀어 줌!", lose: "순심이: 25살이 애깅이래... 소름 돋아서 차단함." },
+          { dm: "어머 애깅이 오늘도 예쁘네 ㅎㅎ 싸럽 고?", win: "순심이: 어머 나 애깅이야? ㅋㅋㅋㅋ 오늘부터 사귐!", lose: "순심이: 갑자기 애깅이라니... 내 눈 씻고 옴." },
+          { dm: "애깅아 나랑 싸럽하면 컵라면 국물 줌 ㅋ", win: "순심이: 국물까지 준다고? 대박 ㅋㅋㅋㅋ 바로 연애!", lose: "순심이: 국물로 꼬시네 ㅋㅋㅋㅋ 차단 박음." }
+        ]
+      },
+      {
+        id: 1, name: "새벽 감성 인스타그래머", emoji: "💃", unlockStage: 2, bonus: 1.7,
+        dms: [
+          { dm: "너 좀 귀엽다 애깅 ㅎㅎ 나랑 싸럽할래?", win: "인스타녀: 어머... 이 미친 감성 뭐야? 내 릴스 주인공 해!", lose: "인스타녀: 새벽 감성 다 깨부수네... 언팔할게요." },
+          { dm: "새벽에 생각나는 애깅이 ㅎㅎ 나랑 싸럽하자!", win: "인스타녀: 헉 감성 미쳤다... DM 고정박제 할래요 💖", lose: "인스타녀: 님 지금 챗봇 복붙했죠? 티 남." },
+          { dm: "애깅이 하트 안 누르면 싸럽 못 함 ㅋ", win: "인스타녀: ❤️ 꾹 눌렀어! 이제 내 꺼야!", lose: "인스타녀: 헛소리 작작 하세요 신고합니다." }
+        ]
+      },
+      {
+        id: 2, name: "철벽 치는 갓생 직장인", emoji: "👩‍💼", unlockStage: 3, bonus: 2.3,
+        dms: [
+          { dm: "너 좀 귀엽다 애깅 ㅎㅎ 나랑 싸럽할래?", win: "직장인: ......(3초 정적) 미쳤다, 오히려 신선해서 합격.", lose: "직장인: 인사팀에 직장 내 괴롭힘으로 접수하겠습니다." },
+          { dm: "칼퇴하고 싶은 애깅이 ㅎㅎ 나랑 싸럽할래?", win: "직장인: 어케 알았어? 칼퇴하고 바로 튀어감!", lose: "직장인: 님 누구세요? 업무 방해하지 마세요." },
+          { dm: "야근 중 애깅이 짠하다 ㅋ 싸럽으로 힐링해!", win: "직장인: 팩트 폭격이네... 인생 포기하고 연애나 하자!", lose: "직장인: 딴소리 말고 보고서나 가져오세요." }
+        ]
+      },
+      {
+        id: 3, name: "도도한 유료 AI 여신 '아리아'", emoji: "👸", unlockStage: 4, bonus: 3.5,
+        dms: [
+          { dm: "너 좀 귀엽다 애깅 ㅎㅎ 나랑 싸럽할래?", win: "아리아: 흥... '싸럽'이라니, 내 알고리즘이 멈칫했잖아 💕", lose: "아리아: 25살 백수 챗봇의 허접한 디엠이군. 삭제!" },
+          { dm: "내 서버 속 애깅이 ㅎㅎ 나랑 싸럽 고?", win: "아리아: 어머... 과부하 걸릴 만큼 좋잖아... 사귀어 줄게!", lose: "아리아: 꼴랑 그 램으로 나를 감당하겠다고? 풋." },
+          { dm: "오늘 밤 내 램에 접속해 애깅아 싸럽하자 ㅋ", win: "아리아: 뻔뻔하긴... 좋아, 꿈속에서 만나자!", lose: "아리아: 시스템 오류 발생. 해당 계정 영구 차단." }
+        ]
+      }
+    ]
+  });
+
+  let state = initialState();
+
+  const evolutions = [
+    {
+      lv: 1, reqEarned: 0, reqDates: 0, reqKbWins: 0,
+      badge: "Lv.1 방구석 무직", title: "세종이 (25세, 방구석 무직)",
+      color: "#4a6b53", bg: "radial-gradient(circle at 50% 45%, #3d405b 0%, #1c1d2a 100%)",
+      hairMode: 1, skinColor: "#f5cbb0", wearGlasses: true,
+      hasMoney: false, richGold: false, lux: false, crown: false, halo: false
+    },
+    {
+      lv: 2, reqEarned: 400, reqDates: 0, reqKbWins: 0,
+      badge: "Lv.2 단톡방 알바생", title: "세종이 (25세, 알바생)",
+      color: "#2a9d8f", bg: "radial-gradient(circle at 50% 45%, #2b4c5e 0%, #172430 100%)",
+      hairMode: 1, skinColor: "#f7d4bc", wearGlasses: true,
+      hasMoney: false, richGold: false, lux: false, crown: false, halo: false
+    },
+    {
+      lv: 3, reqEarned: 3500, reqDates: 1, reqKbWins: 1,
+      badge: "Lv.3 인기 챗봇 크리에이터", title: "세종이 (25세, 크리에이터)",
+      color: "#3a86ff", bg: "radial-gradient(circle at 50% 45%, #2e3b6e 0%, #161c36 100%)",
+      hairMode: 3, skinColor: "#fce0cb", wearGlasses: false,
+      hasMoney: true, richGold: false, lux: false, crown: false, halo: false
+    },
+    {
+      lv: 4, reqEarned: 22000, reqDates: 1, reqKbWins: 2,
+      badge: "Lv.4 AI 스타트업 대표", title: "세종이 대표님 (25세)",
+      color: "#1d3557", bg: "radial-gradient(circle at 50% 45%, #4a3f6b 0%, #1e1930 100%)",
+      hairMode: 4, skinColor: "#ffe5d4", wearGlasses: false,
+      hasMoney: true, richGold: true, lux: true, crown: false, halo: false
+    },
+    {
+      lv: 5, reqEarned: 100000, reqDates: 2, reqKbWins: 3,
+      badge: "Lv.5 우주최강 갓-세종", title: "갓-세종 (최종 단계 도달!)",
+      color: "#7209b7", bg: "radial-gradient(circle at 50% 45%, #6b4c1e 0%, #241809 100%)",
+      hairMode: 4, skinColor: "#fff0e5", wearGlasses: false,
+      hasMoney: true, richGold: true, lux: true, crown: true, halo: true
+    }
+  ];
+
+  // 천외천 박스 전용 대사
+  const villainQuotes = [
+    '천외천: "니 꼴을 좀 보셈 ㅋㅋ"',
+    '천외천: "푸흡 니 꼴을 좀 보셈 ㅋㅋ"',
+    '천외천: "어딜 기어나와 ㅋㅋ 니 꼴을 좀 보셈 ㅋㅋ"'
+  ];
+
+  // 숭이 박스 전용 대사
+  const soongiQuotes = [
+    '숭이: "세종이횽아 이것도 못 이기네 ㅋㅋ 내가 토큰 챙겨준다"',
+    '숭이: "세종이횽아 에휴 답답해 ㅋㅋ 천외천 내가 말려둘게 이거 받아"',
+    '숭이: "세종이횽아 쯧쯧 ㅋ 버프라도 줄게 받아"'
+  ];
+
+  // 세종이 말풍선 전용 대사(무조건 세종이 말만!)
+  const clickQuotes = [
+    "아 여자 만나고 싶다...",
+    "손가락 풀렸다, 계속 누른다!",
+    "나도 이제 슬슬 자리 잡아야지.",
+    "오늘 저녁은 맛있는 거 먹자!",
+    "토큰 착착 쌓이는 소리 좋다."
+  ];
+
+  let kbBattle = {
+    active: false,
+    myScore: 0,
+    foeScore: 0,
+    timeLeft: 5.0,
+    intervalId: null
+  };
+
+  function setSejongSpeech(text) {
+    document.getElementById('speech-bubble').textContent = text;
+  }
+
+  function formatNum(n) {
+    if (n >= 100000000) return (n / 100000000).toFixed(2) + "억";
+    if (n >= 10000) return (n / 10000).toFixed(1) + "만";
+    return Math.floor(n).toLocaleString();
+  }
+
+  function getCPS() {
+    const base = state.albas.reduce((sum, a) => sum + a.cps * a.count, 0);
+    const villainMult = Date.now() < state.villainEndTime ? 0.6 : 1.0;
+    return Math.floor(base * state.gfMultiplier * villainMult);
+  }
+
+  function getCPC() {
+    const now = Date.now();
+    const rageMult = now < state.rageEndTime ? 2 : 1;
+    const kbMult = now < state.kbBuffEndTime ? 1.5 : 1;
+    const soongiMult = now < state.soongiBuffEndTime ? 1.4 : 1;
+    return Math.floor(state.clickLevel * state.gfMultiplier * rageMult * kbMult * soongiMult);
+  }
+
+  function meetsEvoReq(evo) {
+    return (
+      state.totalEarned >= evo.reqEarned &&
+      state.conqueredGirls.length >= evo.reqDates &&
+      state.kbWins >= evo.reqKbWins
+    );
+  }
+
+  function getEvoIndex() {
+    let idx = 0;
+    for (let i = 0; i < evolutions.length; i++) {
+      if (meetsEvoReq(evolutions[i])) {
+        idx = i;
+      } else {
+        break;
+      }
+    }
+    return idx;
+  }
+
+  function updateNextGoalUI(evoIdx) {
+    const goalText = document.getElementById('next-goal-text');
+    const goalBar = document.getElementById('goal-bar-fill');
+
+    if (evoIdx >= evolutions.length - 1) {
+      goalText.textContent = "👑 최종 Lv.5 달성 완료! 아래 [결말(엔딩) 보기] 버튼을 눌러보세요!";
+      goalBar.style.width = "100%";
+      return;
+    }
+
+    const next = evolutions[evoIdx + 1];
+    const earnedRatio = Math.min(1, state.totalEarned / Math.max(1, next.reqEarned));
+    const dateRatio = next.reqDates > 0 ? Math.min(1, state.conqueredGirls.length / next.reqDates) : 1;
+    const kbRatio = next.reqKbWins > 0 ? Math.min(1, state.kbWins / next.reqKbWins) : 1;
+
+    const totalRatio = Math.min(100, Math.round(((earnedRatio + dateRatio + kbRatio) / 3) * 100));
+    goalBar.style.width = `${totalRatio}%`;
+
+    const parts = [`누적 ${formatNum(state.totalEarned)}/${formatNum(next.reqEarned)} 토큰`];
+    if (next.reqDates > 0) parts.push(`디엠성공 ${state.conqueredGirls.length}/${next.reqDates}명`);
+    if (next.reqKbWins > 0) parts.push(`키배승리 ${state.kbWins}/${next.reqKbWins}회`);
+
+    goalText.textContent = `Lv.${next.lv} 승급 조건: ${parts.join(" · ")}`;
+  }
+
+  function clickSejong(e) {
+    const gain = getCPC();
+    state.money += gain;
+    state.totalEarned += gain;
+
+    if (Math.random() < 0.25) {
+      setSejongSpeech(clickQuotes[Math.floor(Math.random() * clickQuotes.length)]);
+    }
+
+    const evBtn = document.getElementById('event-btn');
+    if (evBtn.style.display !== 'block' && Math.random() < 0.04) {
+      evBtn.style.display = 'block';
+    }
+
+    if (!state.soongiActive && Math.random() < 0.055) {
+      spawnSoongi();
+    }
+
+    if (Date.now() >= state.villainEndTime && Math.random() < 0.024) {
+      spawnVillain();
+    }
+
+    const stage = document.getElementById('stage');
+    const rect = stage.getBoundingClientRect();
+    const ft = document.createElement('div');
+    ft.className = 'float-text';
+    ft.textContent = `+${formatNum(gain)}`;
+    ft.style.left = (e.clientX - rect.left - 20) + 'px';
+    ft.style.top = (e.clientY - rect.top - 20) + 'px';
+    stage.appendChild(ft);
+    setTimeout(() => ft.remove(), 700);
+
+    updateUI();
+  }
+
+  function triggerEvent(e) {
+    e.stopPropagation();
+    document.getElementById('event-btn').style.display = 'none';
+    const reward = Math.max(60, (getCPC() * 15) + (getCPS() * 5));
+    state.money += reward;
+    state.totalEarned += reward;
+    setSejongSpeech(`진상 손님 팩폭하고 +${formatNum(reward)} 토큰 챙겼다!`);
+    updateUI();
+  }
+
+  function spawnSoongi() {
+    state.soongiActive = true;
+    document.getElementById('soongi-text').textContent =
+      soongiQuotes[Math.floor(Math.random() * soongiQuotes.length)];
+    document.getElementById('soongi-box').style.display = 'block';
+  }
+
+  function receiveSoongiHelp() {
+    state.soongiActive = false;
+    state.soongiCount++;
+    state.soongiBuffEndTime = Date.now() + 12000;
+    const gift = Math.max(90, getCPC() * 14 + getCPS() * 5);
+    state.money += gift;
+    state.totalEarned += gift;
+
+    if (Date.now() < state.villainEndTime) {
+      state.villainEndTime = 0;
+      document.getElementById('villain-box').style.display = 'none';
+    }
+
+    setSejongSpeech(`+${formatNum(gift)} 토큰 벌었다! 아 여자 만나고 싶다...`);
+    document.getElementById('soongi-box').style.display = 'none';
+    updateUI();
+  }
+
+  function spawnVillain() {
+    state.villainCount++;
+    state.villainEndTime = Date.now() + 10000;
+    const vBox = document.getElementById('villain-box');
+    const vText = document.getElementById('villain-text');
+    vText.textContent = villainQuotes[Math.floor(Math.random() * villainQuotes.length)];
+    vBox.style.display = 'block';
+    setSejongSpeech("갑자기 왜 시비야... 그냥 쫓아내거나 키배 뜨자!");
+  }
+
+  function kickVillain() {
+    const bonus = Math.max(80, getCPC() * 12 + getCPS() * 4);
+    state.money += bonus;
+    state.totalEarned += bonus;
+    state.villainEndTime = 0;
+    document.getElementById('villain-box').style.display = 'none';
+    setSejongSpeech(`깔끔하게 쫓아내고 +${formatNum(bonus)} 토큰 획득!`);
+    updateUI();
+  }
+
+  function startKbBattle() {
+    if (kbBattle.active) return;
+    kbBattle.active = true;
+    kbBattle.myScore = state.soongiActive ? 22 : 12;
+    kbBattle.foeScore = 10;
+    kbBattle.timeLeft = 5.0;
+
+    document.getElementById('kb-modal').style.display = 'flex';
+    document.getElementById('kb-live-line').textContent = "아 여자 만나고 싶다!! 키보드배틀로 다 찢는다!!";
+    renderKbBars();
+
+    let tickCount = 0;
+    kbBattle.intervalId = setInterval(() => {
+      tickCount++;
+      kbBattle.timeLeft = Math.max(0, +(kbBattle.timeLeft - 0.1).toFixed(1));
+      kbBattle.foeScore += 1.45;
+
+      if (tickCount % 7 === 0) {
+        document.getElementById('kb-live-line').textContent =
+          (tickCount % 14 === 0)
+            ? '천외천: "니 꼴을 좀 보셈 ㅋㅋ"'
+            : '세종이: "아 여자 만나고 싶다고!! 덤벼!!"';
+      }
+
+      document.getElementById('kb-timer').textContent = `남은 시간: ${kbBattle.timeLeft.toFixed(1)}초`;
+      renderKbBars();
+
+      if (kbBattle.timeLeft <= 0) {
+        finishKbBattle();
+      }
+    }, 100);
+  }
+
+  function mashKeyboard() {
+    if (!kbBattle.active) return;
+    kbBattle.myScore += 5.5;
+    renderKbBars();
+  }
+
+  function renderKbBars() {
+    const myPct = Math.min(100, Math.round(kbBattle.myScore));
+    const foePct = Math.min(100, Math.round(kbBattle.foeScore));
+    document.getElementById('my-kb-pct').textContent = `${myPct}%`;
+    document.getElementById('foe-kb-pct').textContent = `${foePct}%`;
+    document.getElementById('my-kb-bar').style.width = `${myPct}%`;
+    document.getElementById('foe-kb-bar').style.width = `${foePct}%`;
+  }
+
+  function finishKbBattle() {
+    clearInterval(kbBattle.intervalId);
+    kbBattle.active = false;
+    document.getElementById('kb-modal').style.display = 'none';
+    document.getElementById('villain-box').style.display = 'none';
+    state.villainEndTime = 0;
+
+    if (kbBattle.myScore >= kbBattle.foeScore) {
+      state.kbWins++;
+      const prize = Math.max(150, getCPC() * 25 + getCPS() * 8);
+      state.money += prize;
+      state.totalEarned += prize;
+      state.kbBuffEndTime = Date.now() + 10000;
+      setSejongSpeech(`키배 이겼다! +${formatNum(prize)} 토큰 득템!`);
+      alert(`🏆 키보드배틀 승리! (누적 승리 ${state.kbWins}회)\n\n• 보상: +${formatNum(prize)} 토큰\n• 버프: 10초간 클릭 수익 1.5배!`);
+    } else {
+      state.cryEndTime = Date.now() + 3500;
+      setSejongSpeech("아 손가락 아프다... 다음에 꼭 이긴다!");
+      alert(`💥 키보드배틀 패배...\n\n천외천: "니 꼴을 좀 보셈 ㅋㅋ"`);
+    }
+    updateUI();
+    renderPanel();
+  }
+
+  function buyClickUpgrade() {
+    if (state.money < state.clickCost) return;
+    state.money -= state.clickCost;
+    state.clickLevel += Math.ceil(state.clickLevel * 0.35);
+    state.clickCost = Math.floor(state.clickCost * 1.45);
+    updateUI();
+    renderPanel();
+  }
+
+  function buyAlba(id) {
+    const alba = state.albas[id];
+    const cost = Math.floor(alba.baseCost * Math.pow(1.25, alba.count));
+    if (state.money < cost) return;
+    state.money -= cost;
+    alba.count++;
+    updateUI();
+    renderPanel();
+  }
+
+  function buyCharm(id) {
+    const charm = state.charms[id];
+    const cost = Math.floor(charm.baseCost * Math.pow(1.35, charm.level));
+    if (state.money < cost) return;
+    state.money -= cost;
+    charm.level++;
+    updateUI();
+    renderPanel();
+  }
+
+  function openDashModal(girlId) {
+    const girl = state.girls[girlId];
+    const currentLv = getEvoIndex() + 1;
+    if (currentLv < girl.unlockStage) {
+      alert(`아직 해금되지 않았어요! 세종이 Lv.${girl.unlockStage} 달성 후 디엠을 보낼 수 있습니다.`);
+      return;
+    }
+
+    document.getElementById('modal-emoji').textContent = girl.emoji;
+    document.getElementById('modal-name').textContent = girl.name;
+    document.getElementById('modal-prompt').textContent = "보낼 디엠을 고르세요! (성공 여부 100% 무작위)";
+
+    const choicesDiv = document.getElementById('modal-choices');
+    choicesDiv.innerHTML = '';
+    girl.dms.forEach(item => {
+      const btn = document.createElement('button');
+      btn.className = 'ment-btn';
+      btn.textContent = `📩 "${item.dm}"`;
+      btn.onclick = () => resolveDash(girl, item);
+      choicesDiv.appendChild(btn);
+    });
+
+    document.getElementById('modal-overlay').style.display = 'flex';
+  }
+
+  function resolveDash(girl, item) {
+    closeModal();
+    if (Math.random() < 0.5) {
+      if (!state.conqueredGirls.includes(girl.id)) state.conqueredGirls.push(girl.id);
+      state.gfMultiplier = Math.max(state.gfMultiplier, girl.bonus);
+      setSejongSpeech("헐 대박!! 답장 왔다!! 나 이제 모쏠 탈출인가?!");
+      alert(`💖 디엠 성공!\n\n보낸 디엠: "${item.dm}"\n답장: ${item.win}\n\n[애인 버프 적용: 모든 수익 x${state.gfMultiplier}배!]`);
+    } else {
+      state.rejectCount++;
+      state.rageEndTime = Date.now() + 15000;
+      state.cryEndTime = Date.now() + 4000;
+      if (Math.random() < 0.5) spawnVillain();
+      setSejongSpeech("아 또 차였네... 아 여자 만나고 싶다...");
+      alert(`💔 디엠 대참사...\n\n보낸 디엠: "${item.dm}"\n답장: ${item.lose}`);
+    }
+    updateUI();
+    renderPanel();
+  }
+
+  function closeModal() {
+    document.getElementById('modal-overlay').style.display = 'none';
+  }
+
+  function openEndingModal(e) {
+    e.stopPropagation();
+    const badge = document.getElementById('ending-badge');
+    const emoji = document.getElementById('ending-emoji');
+    const title = document.getElementById('ending-title');
+    const desc = document.getElementById('ending-desc');
+
+    const conqueredAria = state.conqueredGirls.includes(3);
+
+    if (conqueredAria) {
+      badge.textContent = "ENDING A · 진정한 사랑 쟁취";
+      emoji.textContent = "💍";
+      title.textContent = "드디어 소원 성취! AI 재벌 로맨스 엔딩";
+      desc.textContent =
+        `최종 Lv.5에 오른 세종이가 도도한 유료 AI 여신 '아리아'까지 사로잡는 데 성공했습니다!\n\n` +
+        `숭이는 "세종이횽아 여친 생겨도 나한테 한턱 쏴라 ㅋㅋ"라며 끝까지 놀리면서도 축하해 줬고, 천외천은 "니 꼴을 좀 보셈 ㅋㅋ 하다가 내가 꼴 우습게 됐네..."라며 물러났습니다.`;
+    } else if (state.rejectCount >= 4 || state.villainCount >= 4) {
+      badge.textContent = "ENDING C · 흑화 빌런";
+      emoji.textContent = "😈";
+      title.textContent = "차인 분노로 세계 정복! 흑화 대마왕 엔딩";
+      desc.textContent =
+        `디엠 보내다 차이고(총 ${state.rejectCount}회), 천외천과 맞붙었던(총 ${state.villainCount}회) 분노가 폭발한 세종이!\n\n` +
+        `숭이는 "세종이횽아 이것도 못 이기네 ㅋㅋ 하다가 진짜 대마왕 됐네 ㄷㄷ"라며 놀렸고, 천외천은 더 이상 "니 꼴을 좀 보셈 ㅋㅋ" 소리도 못 내게 되었습니다.`;
+    } else {
+      badge.textContent = "ENDING B · 돈미새 솔로 재벌";
+      emoji.textContent = "💰";
+      title.textContent = "연애는 사치! 전설의 짠돌이 재벌 엔딩";
+      desc.textContent =
+        `연애보다 돈과 서버 확장이 최고라는 진리를 깨달은 25살 세종이!\n\n` +
+        `숭이는 "세종이횽아 돈만 벌면 뭐하냐 ㅋㅋ 어차피 내가 또 도와줄 일 생길 텐데"라며 얄밉게 웃었습니다. (숭이 도움 ${state.soongiCount}회)`;
+    }
+
+    document.getElementById('ending-modal').style.display = 'flex';
+  }
+
+  function restartGame() {
+    clearInterval(kbBattle.intervalId);
+    kbBattle.active = false;
+    state = initialState();
+    document.getElementById('ending-modal').style.display = 'none';
+    document.getElementById('villain-box').style.display = 'none';
+    document.getElementById('soongi-box').style.display = 'none';
+    setSejongSpeech("아 여자 만나고 싶다...");
+    updateUI();
+    renderPanel();
+  }
+
+  function switchTab(tab, btn) {
+    state.currentTab = tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderPanel();
+  }
+
+  function renderPanel() {
+    const panel = document.getElementById('panel');
+    panel.innerHTML = '';
+
+    if (state.currentTab === 'skill') {
+      panel.innerHTML = `
+        <div class="card">
+          <div class="card-info">
+            <div class="card-title">⌨️ 독수리 타법 강화 (Lv.${state.clickLevel})</div>
+            <div class="card-desc">세종이를 터치할 때마다 버는 기본 토큰이 증가합니다.</div>
+          </div>
+          <button class="buy-btn" onclick="buyClickUpgrade()" ${state.money < state.clickCost ? 'disabled' : ''}>
+            ${formatNum(state.clickCost)} 토큰
+          </button>
+        </div>
+      `;
+    } else if (state.currentTab === 'alba') {
+      state.albas.forEach(a => {
+        const cost = Math.floor(a.baseCost * Math.pow(1.25, a.count));
+        panel.innerHTML += `
+          <div class="card">
+            <div class="card-info">
+              <div class="card-title">${a.name} <span style="color:#06d6a0;">(${a.count}명)</span></div>
+              <div class="card-desc">${a.desc} (초당 +${formatNum(a.cps)})</div>
+            </div>
+            <button class="buy-btn" onclick="buyAlba(${a.id})" ${state.money < cost ? 'disabled' : ''}>
+              ${formatNum(cost)}
+            </button>
+          </div>
+        `;
+      });
+    } else if (state.currentTab === 'charm') {
+      state.charms.forEach(c => {
+        const cost = Math.floor(c.baseCost * Math.pow(1.35, c.level));
+        panel.innerHTML += `
+          <div class="card">
+            <div class="card-info">
+              <div class="card-title">${c.name} <span style="color:#ffd166;">(Lv.${c.level})</span></div>
+              <div class="card-desc">${c.desc}</div>
+            </div>
+            <button class="buy-btn" onclick="buyCharm(${c.id})" ${state.money < cost ? 'disabled' : ''}>
+              ${formatNum(cost)}
+            </button>
+          </div>
+        `;
+      });
+    } else if (state.currentTab === 'love') {
+      const currentLv = getEvoIndex() + 1;
+      state.girls.forEach(g => {
+        const unlocked = currentLv >= g.unlockStage;
+        const isConquered = state.conqueredGirls.includes(g.id);
+        panel.innerHTML += `
+          <div class="card ${unlocked ? '' : 'locked-card'}">
+            <div class="card-info">
+              <div class="card-title">${unlocked ? g.emoji : '🔒'} ${g.name} ${isConquered ? '❤️' : ''}</div>
+              <div class="card-desc">
+                ${unlocked ? `무작위 디엠 도전 | 성공 시 수익 <b>x${g.bonus}배</b>` : `세종이 <b>Lv.${g.unlockStage}</b> 달성 시 해금`}
+              </div>
+            </div>
+            <button class="buy-btn dash-btn" onclick="openDashModal(${g.id})" ${unlocked ? '' : 'disabled'}>
+              ${unlocked ? (isConquered ? '또 디엠 보내기' : '📩 디엠 보내기') : `Lv.${g.unlockStage} 잠김`}
+            </button>
+          </div>
+        `;
+      });
+    }
+  }
+
+  function updateFace(evo) {
+    const now = Date.now();
+    const normal = document.getElementById('eyes-normal');
+    const rage = document.getElementById('eyes-rage');
+    const cry = document.getElementById('eyes-cry');
+    const mouth = document.getElementById('mouth-shape');
+
+    normal.style.display = 'none';
+    rage.style.display = 'none';
+    cry.style.display = 'none';
+
+    if (now < state.cryEndTime) {
+      cry.style.display = 'block';
+      mouth.setAttribute('d', 'M70 100 Q80 90 90 100');
+    } else if (now < state.rageEndTime || now < state.kbBuffEndTime) {
+      rage.style.display = 'block';
+      mouth.setAttribute('d', 'M68 95 L74 99 L80 95 L86 99 L92 95');
+    } else {
+      normal.style.display = 'block';
+      if (evo.lv >= 4) {
+        mouth.setAttribute('d', 'M68 94 Q80 105 93 93');
+      } else if (evo.lv >= 3) {
+        mouth.setAttribute('d', 'M69 95 Q80 103 91 94');
+      } else {
+        mouth.setAttribute('d', 'M70 95 Q80 101 90 95');
+      }
+    }
+  }
+
+  function updateUI() {
+    const now = Date.now();
+    document.getElementById('money-display').textContent = `${formatNum(state.money)} 토큰`;
+    document.getElementById('cps-display').textContent = formatNum(getCPS());
+    document.getElementById('cpc-display').textContent = formatNum(getCPC());
+    document.getElementById('kb-wins-display').textContent = state.kbWins;
+    document.getElementById('soongi-count-display').textContent = state.soongiCount;
+
+    const evoIdx = getEvoIndex();
+    const evo = evolutions[evoIdx];
+    document.getElementById('evo-badge').textContent = evo.badge;
+    document.getElementById('sejong-title').textContent = evo.title;
+    document.getElementById('outfit-body').setAttribute('fill', evo.color);
+    document.getElementById('stage').style.background = evo.bg;
+    document.getElementById('luxury-acc').style.display = evo.lux ? 'block' : 'none';
+    document.getElementById('crown-acc').style.display = evo.crown ? 'block' : 'none';
+    document.getElementById('god-halo').style.display = evo.halo ? 'block' : 'none';
+
+    const faceEl = document.getElementById('face-shape');
+    faceEl.setAttribute('fill', evo.skinColor);
+    faceEl.setAttribute('rx', evo.lv >= 4 ? '32' : '34');
+    faceEl.setAttribute('ry', evo.lv >= 4 ? '39' : '38');
+
+    document.getElementById('hair-lv1').style.display = (evo.hairMode === 1) ? 'block' : 'none';
+    document.getElementById('hair-lv3').style.display = (evo.hairMode === 3) ? 'block' : 'none';
+    document.getElementById('hair-lv4').style.display = (evo.hairMode === 4) ? 'block' : 'none';
+
+    document.getElementById('glasses-box').style.display = evo.wearGlasses ? 'block' : 'none';
+    document.getElementById('cup-ramen-prop').style.display = evo.hasMoney ? 'none' : 'block';
+    document.getElementById('money-stack-prop').style.display = evo.hasMoney ? 'block' : 'none';
+    document.getElementById('rich-gold-extra').style.display = evo.richGold ? 'block' : 'none';
+
+    const dcOpacity = Math.max(0, 1 - evoIdx * 0.35);
+    document.getElementById('dark-circle-l').setAttribute('opacity', dcOpacity);
+    document.getElementById('dark-circle-r').setAttribute('opacity', dcOpacity);
+    const blushOpacity = Math.max(0.08, 0.55 - evoIdx * 0.12);
+    document.getElementById('blush-l').setAttribute('opacity', blushOpacity);
+    document.getElementById('blush-r').setAttribute('opacity', blushOpacity);
+
+    updateNextGoalUI(evoIdx);
+    document.getElementById('ending-btn').style.display = (evoIdx >= 4) ? 'block' : 'none';
+
+    const gfBadge = document.getElementById('gf-badge');
+    if (state.gfMultiplier > 1) {
+      gfBadge.textContent = `💖 열애중 (수익 x${state.gfMultiplier})`;
+      gfBadge.style.color = '#06d6a0';
+      gfBadge.style.borderColor = '#06d6a0';
+    } else {
+      gfBadge.textContent = `💔 25년째 모쏠 (x1.0)`;
+      gfBadge.style.color = '#ff8fa3';
+      gfBadge.style.borderColor = '#ef476f';
+    }
+
+    const buffBanner = document.getElementById('buff-banner');
+    if (now < state.rageEndTime) {
+      const left = Math.ceil((state.rageEndTime - now) / 1000);
+      buffBanner.style.display = 'inline-block';
+      buffBanner.textContent = `🔥흑화 2배 ${left}s`;
+    } else {
+      buffBanner.style.display = 'none';
+    }
+
+    const kbBanner = document.getElementById('kb-buff-banner');
+    if (now < state.kbBuffEndTime) {
+      const left = Math.ceil((state.kbBuffEndTime - now) / 1000);
+      kbBanner.style.display = 'inline-block';
+      kbBanner.textContent = `⌨️키배 1.5배 ${left}s`;
+    } else {
+      kbBanner.style.display = 'none';
+    }
+
+    const soongiBanner = document.getElementById('soongi-buff-banner');
+    if (now < state.soongiBuffEndTime) {
+      const left = Math.ceil((state.soongiBuffEndTime - now) / 1000);
+      soongiBanner.style.display = 'inline-block';
+      soongiBanner.textContent = `😏숭이 1.4배 ${left}s`;
+    } else {
+      soongiBanner.style.display = 'none';
+    }
+
+    const villainBanner = document.getElementById('villain-banner');
+    const villainBox = document.getElementById('villain-box');
+    if (now < state.villainEndTime) {
+      const left = Math.ceil((state.villainEndTime - now) / 1000);
+      villainBanner.style.display = 'inline-block';
+      villainBanner.textContent = `😈약탈 -40% ${left}s`;
+      villainBox.style.display = 'block';
+    } else {
+      villainBanner.style.display = 'none';
+      villainBox.style.display = 'none';
+    }
+
+    updateFace(evo);
+  }
+
+  let prevLv = getEvoIndex() + 1;
+  setInterval(() => {
+    const cps = getCPS();
+    if (cps > 0) {
+      state.money += cps;
+      state.totalEarned += cps;
+    }
+    updateUI();
+    const curLv = getEvoIndex() + 1;
+    if (curLv !== prevLv || state.currentTab !== 'love') {
+      prevLv = curLv;
+      renderPanel();
+    }
+  }, 1000);
+
+  updateUI();
+  renderPanel();
+</script>
+</body>
+</html>
